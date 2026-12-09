@@ -3,7 +3,13 @@ import { SectionHeader } from './SectionHeader';
 import { cvData } from '../data/cvData';
 import { Mail, Phone, MapPin, Github, Linkedin, Copy, Check, Send, ArrowUpRight } from 'lucide-react';
 
-export const CoordinatesSection: React.FC = () => {
+export interface CoordinatesSectionProps {
+  isTerminalBroken?: boolean;
+}
+
+export const CoordinatesSection: React.FC<CoordinatesSectionProps> = ({
+  isTerminalBroken = false,
+}) => {
   const { basics } = cvData;
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
@@ -37,6 +43,7 @@ export const CoordinatesSection: React.FC = () => {
 
   const handleDispatchMail = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isTerminalBroken) return;
     const mailSubject = encodeURIComponent(subject || `Inquiry from ${senderName || 'Colleague'}`);
     const mailBody = encodeURIComponent(
       `Hello Javed,\n\n${message || 'I came across your curriculum vitae and would like to connect regarding an engineering opportunity.'}\n\nBest regards,\n${senderName || 'Anonymous'}`
@@ -259,10 +266,20 @@ export const CoordinatesSection: React.FC = () => {
             <button
               type="submit"
               id="btn-dispatch-message"
-              className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-6 bg-[#1E1E1C] hover:bg-[#B34B2E] text-[#F6F4EE] font-mono text-xs uppercase tracking-[0.16em] font-medium transition-colors rounded-xs cursor-pointer shadow-xs"
+              disabled={isTerminalBroken}
+              aria-disabled={isTerminalBroken}
+              className={`w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-6 font-mono text-xs uppercase tracking-[0.16em] font-medium transition-colors rounded-xs shadow-xs ${
+                isTerminalBroken
+                  ? 'bg-[#ECE8DE] text-[#B34B2E] border border-[#B34B2E] cursor-not-allowed'
+                  : 'bg-[#1E1E1C] hover:bg-[#B34B2E] text-[#F6F4EE] cursor-pointer'
+              }`}
             >
               <Send aria-hidden="true" className="w-3.5 h-3.5" />
-              <span>Launch Transmission in Mail Client</span>
+              <span>
+                {isTerminalBroken
+                  ? 'TERMINAL DAMAGED — REASSEMBLE PAGE FIRST'
+                  : 'Launch Transmission in Mail Client'}
+              </span>
             </button>
           </form>
         </div>

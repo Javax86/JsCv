@@ -174,11 +174,15 @@ export default function App() {
           <CredentialsSection />
 
           {/* 04. Direct Contact & Transmission */}
-          <CoordinatesSection />
+          <CoordinatesSection isTerminalBroken={brokenStats.terminalBroken} />
         </main>
 
         {/* Editorial Colophon & Imprint */}
-        <ColophonFooter onReplayIntro={handleReplayIntro} />
+        <ColophonFooter
+          onReplayIntro={handleReplayIntro}
+          isDetached={isPfpDetached}
+          brokenStats={brokenStats}
+        />
       </div>
     </div>
   );
