@@ -1,7 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { SectionHeader } from './SectionHeader';
 import { cvData } from '../data/cvData';
 import { Terminal, Cpu, Database, Cloud, Check, Sparkles } from 'lucide-react';
+
+const SKILL_QUIPS: Record<string, string> = {
+  Rust: 'Borrow checker approved.',
+  'C++': 'No segfaults detected (yet).',
+  Python: 'import antigravity // literally',
+  'Linux (SSH / Systemd)': 'systemctl status portfolio: active (running)',
+  Docker: 'Works on my container.',
+  'Google GenAI SDK': 'Tokens spent responsibly.',
+  ESP32: 'GPIO pins standing by.',
+  FastAPI: 'Async & type-safe.',
+};
 
 interface SkillsSectionProps {
   onSelectSkill?: (skill: string) => void;
@@ -14,6 +25,16 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
 }) => {
   const { skills } = cvData;
   const [copiedSkill, setCopiedSkill] = useState<string | null>(null);
+  const [activeQuip, setActiveQuip] = useState<string | null>(null);
+  const quipTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (quipTimerRef.current !== null) {
+        window.clearTimeout(quipTimerRef.current);
+      }
+    };
+  }, []);
 
   const getCategoryIcon = (name: string) => {
     switch (name) {
@@ -36,6 +57,21 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
     }
     setCopiedSkill(skill);
     setTimeout(() => setCopiedSkill(null), 1800);
+
+    if (quipTimerRef.current !== null) {
+      window.clearTimeout(quipTimerRef.current);
+      quipTimerRef.current = null;
+    }
+    const quip = SKILL_QUIPS[skill];
+    if (quip) {
+      setActiveQuip(quip);
+      quipTimerRef.current = window.setTimeout(() => {
+        setActiveQuip(null);
+        quipTimerRef.current = null;
+      }, 2200);
+    } else {
+      setActiveQuip(null);
+    }
   };
 
   return (
@@ -117,6 +153,12 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
           </h4>
           <p className="text-[0.9rem] text-[#6E6A62] leading-relaxed max-w-2xl">
             Currently advancing practical proficiencies in multi-agent AI workflows, quantitative backend pipelines, embedded ESP32 firmware, and cloud-native infrastructure (Docker, Linux, GCP).
+          </p>
+          <p
+            aria-live="polite"
+            className="font-mono text-[0.7rem] text-[#B34B2E] mt-1.5 min-h-[1.1rem]"
+          >
+            {activeQuip ? `> ${activeQuip}` : ''}
           </p>
         </div>
         <div className="shrink-0 font-mono text-[0.72rem] tracking-wider uppercase text-[#C6613F] border border-[#C6613F]/30 px-3 py-1.5 bg-[#C6613F]/5">

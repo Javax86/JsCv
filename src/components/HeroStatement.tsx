@@ -1,21 +1,53 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ArrowUpRight, Github, Linkedin, Mail, Phone, MapPin, GraduationCap } from 'lucide-react';
 import { cvData } from '../data/cvData';
+
+const COLOPHON_QUIPS = [
+  'VOL. 01 — WORKS ON MY MACHINE',
+  'VOL. 01 — 0 DAYS SINCE LAST REFACTOR',
+];
 
 export const HeroStatement: React.FC = () => {
   const { basics, education } = cvData;
   const edu = education[0];
+  const [colophonQuip, setColophonQuip] = useState<string | null>(null);
+  const quipIndexRef = useRef(0);
+  const quipTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (quipTimerRef.current !== null) {
+        window.clearTimeout(quipTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleColophonSecret = () => {
+    const nextQuip = COLOPHON_QUIPS[quipIndexRef.current % COLOPHON_QUIPS.length];
+    quipIndexRef.current += 1;
+    setColophonQuip(nextQuip);
+    if (quipTimerRef.current !== null) {
+      window.clearTimeout(quipTimerRef.current);
+    }
+    quipTimerRef.current = window.setTimeout(() => {
+      setColophonQuip(null);
+      quipTimerRef.current = null;
+    }, 3500);
+  };
 
   return (
     <section id="statement" className="pt-12 sm:pt-16 pb-16 md:pb-24 border-b border-[rgba(45,40,35,0.12)]">
       {/* Top Colophon Meta Row */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8 text-[0.75rem] font-mono uppercase tracking-[0.18em] text-[#6E6A62]">
-        <div className="flex items-center gap-2">
+        <div
+          onDoubleClick={handleColophonSecret}
+          className="flex items-center gap-2 select-none cursor-pointer"
+        >
           <span className="w-2 h-2 rounded-none bg-[#B34B2E]" />
           <span>JAVAX86 // CURRICULUM VITAE</span>
         </div>
-        <div className="text-right">
-          <span>VOL. 01 — AI, CLOUD &amp; SYSTEMS ENGINEERING</span>
+        <div className="text-right" aria-live="polite">
+          <span>{colophonQuip ?? 'VOL. 01 — AI, CLOUD & SYSTEMS ENGINEERING'}</span>
         </div>
       </div>
 
