@@ -94,8 +94,18 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
     new Set(projects.flatMap((p) => p.keywords))
   );
 
+  const STATUS_STYLES: Record<NonNullable<Project['status']>, string> = {
+    'Prototype Completed': 'text-[#B34B2E] bg-[#B34B2E]/10 border-[#B34B2E]/25',
+    WIP: 'text-[#C6613F] bg-[#C6613F]/10 border-[#C6613F]/25',
+    Archived: 'text-[#6E6A62] bg-[#ECE8DE] border-[rgba(45,40,35,0.16)]',
+    'Team Hackathon Project': 'text-[#B34B2E] bg-[#B34B2E]/10 border-[#B34B2E]/25',
+  };
+
+  const matchesTag = (kw: string, tag: string | null) =>
+    Boolean(tag && (kw === tag || kw.toLowerCase().startsWith(`${tag.toLowerCase()} `)));
+
   const filteredProjects = activeTag
-    ? projects.filter((p) => p.keywords.includes(activeTag))
+    ? projects.filter((p) => p.keywords.some((kw) => matchesTag(kw, activeTag)))
     : projects;
 
   return (
@@ -115,9 +125,11 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
             id="filter-all-projects"
+            aria-pressed={!activeTag}
             onClick={() => handleTagClick('')}
-            className={`px-2.5 py-1 text-[0.7rem] font-mono uppercase tracking-wider transition-all rounded-xs cursor-pointer ${
+            className={`px-2.5 py-1 text-[0.7rem] font-mono uppercase tracking-wider transition-colors rounded-xs cursor-pointer ${
               !activeTag
                 ? 'bg-[#1E1E1C] text-[#F6F4EE] font-semibold'
                 : 'bg-[#ECE8DE] hover:bg-[#E4DFD3] text-[#6E6A62] border border-[rgba(45,40,35,0.12)]'
@@ -129,10 +141,12 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
             const isSelected = activeTag === tag;
             return (
               <button
+                type="button"
                 key={tag}
                 id={`filter-project-tag-${tag.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                aria-pressed={isSelected}
                 onClick={() => handleTagClick(tag)}
-                className={`px-2.5 py-1 text-[0.7rem] font-mono uppercase tracking-wider transition-all rounded-xs cursor-pointer ${
+                className={`px-2.5 py-1 text-[0.7rem] font-mono uppercase tracking-wider transition-colors rounded-xs cursor-pointer ${
                   isSelected
                     ? 'bg-[#B34B2E] text-[#F6F4EE] font-semibold'
                     : 'bg-[#ECE8DE] hover:bg-[#E4DFD3] text-[#1E1E1C] border border-[rgba(45,40,35,0.12)]'
@@ -147,22 +161,34 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
 
       {/* Projects List Dossier */}
       <div className="space-y-12 md:space-y-16">
-        {filteredProjects.map((project, idx) => {
-          const projectNumber = String(idx + 1).padStart(2, '0');
+        {filteredProjects.map((project) => {
+          const isHackathon = project.category === 'hackathon';
+          const categoryList = filteredProjects.filter((p) => (p.category === 'hackathon') === isHackathon);
+          const categoryIndex = categoryList.findIndex((p) => p.name === project.name) + 1;
+          const workNumber = String(categoryIndex).padStart(2, '0');
+          const categoryLabel = isHackathon ? `HACKATHON #${workNumber}` : `PROJECT #${workNumber}`;
+
           return (
             <article
               key={project.name}
               id={`project-card-${project.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
-              className="group bg-[#ECE8DE]/40 hover:bg-[#ECE8DE]/80 border border-[rgba(45,40,35,0.14)] p-6 sm:p-8 md:p-10 transition-all relative overflow-hidden"
+              className="group bg-[#ECE8DE]/40 hover:bg-[#ECE8DE]/80 border border-[rgba(45,40,35,0.14)] p-6 sm:p-8 md:p-10 transition-colors relative overflow-hidden"
             >
               {/* Top Meta Indicator */}
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[rgba(45,40,35,0.12)] pb-4 mb-6 text-[0.72rem] font-mono uppercase tracking-[0.16em] text-[#6E6A62]">
-                <div className="flex items-center gap-2">
-                  <span className="text-[#B34B2E] font-semibold">PROJECT #{projectNumber}</span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="text-[#B34B2E] font-semibold">{categoryLabel}</span>
+                  {project.status && (
+                    <span
+                      className={`font-mono text-[0.68rem] uppercase tracking-wider px-2.5 py-0.5 rounded-xs border ${STATUS_STYLES[project.status]}`}
+                    >
+                      {project.status}
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#C6613F]" />
-                  <span>ARCHITECTURE & IMPLEMENTATION</span>
+                  <span>{project.domain || 'ARCHITECTURE & IMPLEMENTATION'}</span>
                 </div>
               </div>
 
@@ -187,7 +213,7 @@ export const ProjectSection: React.FC<ProjectSectionProps> = ({
                       <span
                         key={kw}
                         className={`inline-block px-2 py-0.8 text-[0.7rem] font-mono tracking-wide uppercase border ${
-                          activeTag === kw
+                          matchesTag(kw, activeTag)
                             ? 'bg-[#B34B2E] text-[#F6F4EE] border-[#B34B2E]'
                             : 'bg-[#ECE8DE] text-[#1E1E1C] border-[rgba(45,40,35,0.14)]'
                         }`}

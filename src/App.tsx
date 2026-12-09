@@ -9,6 +9,7 @@ import { CoordinatesSection } from './components/CoordinatesSection';
 import { ColophonFooter } from './components/ColophonFooter';
 import { EditorialPreloader } from './components/EditorialPreloader';
 import { GrainOverlay } from './components/GrainOverlay';
+import { PfpChaosOverlay, DetachOrigin, BrokenStats } from './components/PfpChaosOverlay';
 
 const getInitialTheme = (): 'light' | 'dark' => {
   if (typeof window === 'undefined') return 'light';
@@ -28,6 +29,12 @@ export default function App() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [replayKey, setReplayKey] = useState(0);
   const [forceShowPreloader, setForceShowPreloader] = useState(false);
+  const [detachOrigin, setDetachOrigin] = useState<DetachOrigin | null>(null);
+  const [brokenStats, setBrokenStats] = useState<BrokenStats>({
+    broken: 0,
+    total: 0,
+    terminalBroken: false,
+  });
 
   // Clear any legacy sessionStorage key so refresh always plays the intro
   useEffect(() => {
@@ -73,6 +80,16 @@ export default function App() {
   };
 
   const isDark = theme === 'dark';
+  const isPfpDetached = Boolean(detachOrigin);
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+  const isPanicActive = isPfpDetached && !prefersReducedMotion;
+
+  const handleResetChaos = useCallback(() => {
+    setDetachOrigin(null);
+    setBrokenStats({ broken: 0, total: 0, terminalBroken: false });
+  }, []);
 
   return (
     <div
@@ -91,7 +108,7 @@ export default function App() {
       <div
         id="antigravity-background"
         className={`fixed inset-0 pointer-events-none z-[15] overflow-hidden transition-opacity duration-700 ${
-          isDark ? 'opacity-40' : 'opacity-35'
+          isPanicActive ? 'opacity-60' : isDark ? 'opacity-40' : 'opacity-35'
         }`}
         aria-hidden="true"
       >
@@ -99,24 +116,37 @@ export default function App() {
           count={450}
           magnetRadius={8.5}
           ringRadius={5.5}
-          waveSpeed={0.18}
+          waveSpeed={isPanicActive ? 0.75 : 0.18}
           waveAmplitude={0.45}
           particleSize={0.36}
           lerpSpeed={0.045}
-          color={isDark ? '#E0633C' : '#6E6A62'}
+          color={isPanicActive ? (isDark ? '#E0633C' : '#B34B2E') : isDark ? '#E0633C' : '#6E6A62'}
           autoAnimate={true}
           particleVariance={0.85}
           depthFactor={1.3}
           pulseSpeed={1.2}
           particleShape="box"
-          fieldStrength={6.0}
+          fieldStrength={isPanicActive ? 14.0 : 6.0}
         />
       </div>
 
       {/* Sticky Masthead & Global Navigation - pinned at top-0, elevated at z-50 */}
       <div className="sticky top-0 z-50">
-        <Masthead theme={theme} onToggleTheme={toggleTheme} />
+        <Masthead
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          isDetached={isPfpDetached}
+          onDetach={setDetachOrigin}
+          onReset={handleResetChaos}
+        />
       </div>
+
+      {/* PFP Over-Spin Detachment & DOM Chaos Overlay */}
+      <PfpChaosOverlay
+        origin={detachOrigin}
+        onReset={handleResetChaos}
+        onDamageChange={setBrokenStats}
+      />
 
       {/* Tactile Fine Subtle Grain Overlay (z-20, overlays page content and background, sits underneath navbar) */}
       <GrainOverlay theme={theme} />
@@ -144,11 +174,15 @@ export default function App() {
           <CredentialsSection />
 
           {/* 04. Direct Contact & Transmission */}
-          <CoordinatesSection />
+          <CoordinatesSection isTerminalBroken={brokenStats.terminalBroken} />
         </main>
 
         {/* Editorial Colophon & Imprint */}
-        <ColophonFooter onReplayIntro={handleReplayIntro} />
+        <ColophonFooter
+          onReplayIntro={handleReplayIntro}
+          isDetached={isPfpDetached}
+          brokenStats={brokenStats}
+        />
       </div>
     </div>
   );
