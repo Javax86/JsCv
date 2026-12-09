@@ -346,7 +346,9 @@ export const Masthead: React.FC<MastheadProps> = ({
       {/* Extremely Minimal Scroll Progress Indicator */}
       <div
         id="scroll-progress-track"
-        className="absolute bottom-[-1px] left-0 w-full h-[1.5px] bg-[rgba(45,40,35,0.06)] pointer-events-none overflow-hidden z-50"
+        className={`absolute bottom-[-1px] left-0 w-full h-[1.5px] bg-[rgba(45,40,35,0.06)] pointer-events-none overflow-hidden z-50 origin-left transition-transform duration-500 ease-out ${
+          isDetached ? 'rotate-[-1.5deg] translate-y-[3px]' : 'rotate-0 translate-y-0'
+        }`}
         aria-hidden="true"
       >
         <div

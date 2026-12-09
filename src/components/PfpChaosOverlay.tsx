@@ -9,9 +9,16 @@ export interface DetachOrigin {
   angularVelocity: number;
 }
 
+export interface BrokenStats {
+  broken: number;
+  total: number;
+  terminalBroken: boolean;
+}
+
 interface PfpChaosOverlayProps {
   origin: DetachOrigin | null;
   onReset: () => void;
+  onDamageChange?: (stats: BrokenStats) => void;
 }
 
 interface TargetBox {
@@ -58,10 +65,13 @@ const restoreDomElements = () => {
 export const PfpChaosOverlay: React.FC<PfpChaosOverlayProps> = ({
   origin,
   onReset,
+  onDamageChange,
 }) => {
   const projectileRef = useRef<HTMLImageElement>(null);
   const rafRef = useRef<number | null>(null);
   const shakeTimerRef = useRef<number | null>(null);
+  const onDamageChangeRef = useRef(onDamageChange);
+  onDamageChangeRef.current = onDamageChange;
 
   const handleReassemble = useCallback(() => {
     if (rafRef.current !== null) {
@@ -69,6 +79,7 @@ export const PfpChaosOverlay: React.FC<PfpChaosOverlayProps> = ({
       rafRef.current = null;
     }
     restoreDomElements();
+    onDamageChangeRef.current?.({ broken: 0, total: 0, terminalBroken: false });
     onReset();
   }, [onReset]);
 
@@ -100,6 +111,14 @@ export const PfpChaosOverlay: React.FC<PfpChaosOverlayProps> = ({
     }));
 
     const targets = [...smallTargets, ...largeTargets];
+    const totalTargets = targets.length;
+    let brokenCount = 0;
+    let isTerminalBroken = false;
+    onDamageChangeRef.current?.({
+      broken: 0,
+      total: totalTargets,
+      terminalBroken: false,
+    });
 
     // Physics state
     const size = origin.size;
@@ -192,6 +211,15 @@ export const PfpChaosOverlay: React.FC<PfpChaosOverlayProps> = ({
           y + size > r.top
         ) {
           target.el.dataset.pfpBroken = 'true';
+          brokenCount += 1;
+          if (target.el.id === 'transmission-terminal') {
+            isTerminalBroken = true;
+          }
+          onDamageChangeRef.current?.({
+            broken: brokenCount,
+            total: totalTargets,
+            terminalBroken: isTerminalBroken,
+          });
 
           // Minimum penetration axis reflection
           const overlapLeft = x + size - r.left;
