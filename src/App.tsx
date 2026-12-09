@@ -9,6 +9,7 @@ import { CoordinatesSection } from './components/CoordinatesSection';
 import { ColophonFooter } from './components/ColophonFooter';
 import { EditorialPreloader } from './components/EditorialPreloader';
 import { GrainOverlay } from './components/GrainOverlay';
+import { PfpChaosOverlay, DetachOrigin } from './components/PfpChaosOverlay';
 
 const getInitialTheme = (): 'light' | 'dark' => {
   if (typeof window === 'undefined') return 'light';
@@ -28,6 +29,7 @@ export default function App() {
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [replayKey, setReplayKey] = useState(0);
   const [forceShowPreloader, setForceShowPreloader] = useState(false);
+  const [detachOrigin, setDetachOrigin] = useState<DetachOrigin | null>(null);
 
   // Clear any legacy sessionStorage key so refresh always plays the intro
   useEffect(() => {
@@ -115,8 +117,19 @@ export default function App() {
 
       {/* Sticky Masthead & Global Navigation - pinned at top-0, elevated at z-50 */}
       <div className="sticky top-0 z-50">
-        <Masthead theme={theme} onToggleTheme={toggleTheme} />
+        <Masthead
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          isDetached={Boolean(detachOrigin)}
+          onDetach={setDetachOrigin}
+        />
       </div>
+
+      {/* PFP Over-Spin Detachment & DOM Chaos Overlay */}
+      <PfpChaosOverlay
+        origin={detachOrigin}
+        onReset={() => setDetachOrigin(null)}
+      />
 
       {/* Tactile Fine Subtle Grain Overlay (z-20, overlays page content and background, sits underneath navbar) */}
       <GrainOverlay theme={theme} />

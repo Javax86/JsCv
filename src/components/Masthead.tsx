@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import pfpImg from '../assets/pfp.webp';
 import { ThemeToggle } from './ThemeToggle';
+import type { DetachOrigin } from './PfpChaosOverlay';
 
 const NAV_ITEMS = [
   { id: 'statement', num: '00', label: 'Overview' },
@@ -14,19 +15,26 @@ const NAV_ITEMS = [
 export interface MastheadProps {
   theme?: 'light' | 'dark';
   onToggleTheme?: () => void;
+  isDetached?: boolean;
+  onDetach?: (origin: DetachOrigin) => void;
 }
 
 export const Masthead: React.FC<MastheadProps> = ({
   theme = 'light',
   onToggleTheme,
+  isDetached = false,
+  onDetach,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isCriticalRpm, setIsCriticalRpm] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const isHoveredRef = useRef(false);
   const angleRef = useRef(0);
   const speedRef = useRef(0);
+  const criticalRef = useRef(false);
+  const detachedFiredRef = useRef(false);
   const lastTimeRef = useRef<number | null>(null);
   const animationFrameRef = useRef<number | null>(null);
 
@@ -98,6 +106,22 @@ export const Masthead: React.FC<MastheadProps> = ({
   }, []);
 
   useEffect(() => {
+    if (isDetached) {
+      speedRef.current = 0;
+      isHoveredRef.current = false;
+      criticalRef.current = false;
+      setIsCriticalRpm(false);
+      if (imgRef.current) {
+        imgRef.current.style.transform = '';
+      }
+      return;
+    }
+
+    detachedFiredRef.current = false;
+    lastTimeRef.current = null;
+    const prefersReducedMotion =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
     const loop = (currentTime: number) => {
       if (lastTimeRef.current === null) {
         lastTimeRef.current = currentTime;
@@ -112,7 +136,8 @@ export const Masthead: React.FC<MastheadProps> = ({
         }
         // Accelerate: compounding growth curve with 50% decreased acceleration
         const acceleration = 175 + speedRef.current * 0.8;
-        speedRef.current = Math.min(speedRef.current + acceleration * dt, 9000);
+        const maxSpeed = prefersReducedMotion ? 1200 : 9000;
+        speedRef.current = Math.min(speedRef.current + acceleration * dt, maxSpeed);
       } else {
         // Graceful inertial wind-down when mouse unhovers
         speedRef.current *= Math.pow(0.15, dt);
@@ -121,11 +146,46 @@ export const Masthead: React.FC<MastheadProps> = ({
         }
       }
 
+      const isCritical = !prefersReducedMotion && speedRef.current >= 4500;
+      if (isCritical !== criticalRef.current) {
+        criticalRef.current = isCritical;
+        setIsCriticalRpm(isCritical);
+      }
+
+      // Phase C: Detachment at >= 8500 deg/s (skipped under prefers-reduced-motion)
+      if (
+        !prefersReducedMotion &&
+        speedRef.current >= 8500 &&
+        onDetach &&
+        imgRef.current &&
+        !detachedFiredRef.current
+      ) {
+        detachedFiredRef.current = true;
+        const rect = imgRef.current.getBoundingClientRect();
+        onDetach({
+          x: rect.left,
+          y: rect.top,
+          size: rect.width,
+          angle: angleRef.current,
+          angularVelocity: speedRef.current,
+        });
+        return;
+      }
+
       if (speedRef.current > 0) {
         angleRef.current = (angleRef.current + speedRef.current * dt) % 360;
         if (imgRef.current) {
-          imgRef.current.style.transform = `rotate(${angleRef.current}deg)`;
+          if (isCritical) {
+            const intensity = Math.min((speedRef.current - 4500) / 4000, 1) * 2.5 + 0.5;
+            const dx = (Math.random() - 0.5) * 2 * intensity;
+            const dy = (Math.random() - 0.5) * 2 * intensity;
+            imgRef.current.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${angleRef.current}deg)`;
+          } else {
+            imgRef.current.style.transform = `rotate(${angleRef.current}deg)`;
+          }
         }
+      } else if (imgRef.current && imgRef.current.style.transform) {
+        imgRef.current.style.transform = '';
       }
 
       animationFrameRef.current = requestAnimationFrame(loop);
@@ -138,7 +198,7 @@ export const Masthead: React.FC<MastheadProps> = ({
         cancelAnimationFrame(animationFrameRef.current);
       }
     };
-  }, []);
+  }, [isDetached, onDetach]);
 
   return (
     <header
@@ -166,16 +226,35 @@ export const Masthead: React.FC<MastheadProps> = ({
             }}
             className="flex items-center gap-2.5 group shrink-0 text-[#1E1E1C]"
           >
-            <img
-              ref={imgRef}
-              src={pfpImg}
-              alt=""
-              aria-hidden="true"
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border border-[rgba(45,40,35,0.18)] group-hover:border-[#B34B2E] transition-colors shadow-2xs will-change-transform select-none pointer-events-auto"
-            />
+            <span className="relative w-7 h-7 sm:w-8 sm:h-8 shrink-0 inline-flex items-center justify-center">
+              {isDetached && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full border border-dashed border-[rgba(45,40,35,0.28)] dark:border-white/25"
+                />
+              )}
+              <img
+                ref={imgRef}
+                src={pfpImg}
+                alt=""
+                width={32}
+                height={32}
+                aria-hidden="true"
+                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full object-cover border transition-colors shadow-2xs will-change-transform select-none ${
+                  isCriticalRpm && !isDetached
+                    ? 'border-[#B34B2E]'
+                    : 'border-[rgba(45,40,35,0.18)] group-hover:border-[#B34B2E]'
+                } ${isDetached ? 'opacity-0 pointer-events-none' : 'pointer-events-auto'}`}
+              />
+            </span>
             <span className="font-mono text-[0.78rem] tracking-[0.16em] font-semibold text-[#1E1E1C] group-hover:text-[#B34B2E] transition-colors normal-case">
               Javax86
             </span>
+            {isCriticalRpm && !isDetached && (
+              <span aria-live="polite" className="font-mono text-[0.62rem] text-[#B34B2E] animate-pulse">
+                RPM: CRITICAL
+              </span>
+            )}
           </a>
 
           {/* Navigation Controls: Desktop Links + Theme Toggle + Mobile Menu Toggle */}
@@ -219,9 +298,9 @@ export const Masthead: React.FC<MastheadProps> = ({
               className="md:hidden p-1.5 text-[#1E1E1C] hover:text-[#B34B2E] transition-colors border border-[rgba(45,40,35,0.18)] hover:border-[#B34B2E] bg-[#ECE8DE]/60 hover:bg-[#ECE8DE] cursor-pointer flex items-center justify-center"
             >
               {isMenuOpen ? (
-                <X className="w-4 h-4 text-[#B34B2E]" />
+                <X aria-hidden="true" className="w-4 h-4 text-[#B34B2E]" />
               ) : (
-                <Menu className="w-4 h-4 text-[#1E1E1C]" />
+                <Menu aria-hidden="true" className="w-4 h-4 text-[#1E1E1C]" />
               )}
             </button>
           </div>
@@ -232,7 +311,7 @@ export const Masthead: React.FC<MastheadProps> = ({
       <div
         id="mobile-nav-drawer"
         aria-hidden={!isMenuOpen}
-        className={`md:hidden overflow-hidden transition-all duration-200 ease-in-out border-t border-[rgba(45,40,35,0.12)] bg-[#F6F4EE] ${
+        className={`md:hidden overflow-hidden transition-[max-height,opacity] duration-200 ease-in-out border-t border-[rgba(45,40,35,0.12)] bg-[#F6F4EE] ${
           isMenuOpen ? 'max-h-80 opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
         }`}
       >
