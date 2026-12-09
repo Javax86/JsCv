@@ -87,18 +87,20 @@ export const CoordinatesSection: React.FC = () => {
               </div>
 
               <button
+                type="button"
                 id="btn-copy-email-contact"
+                aria-label="Copy email address"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F6F4EE] hover:bg-[#E4DFD3] border border-[rgba(45,40,35,0.14)] text-[0.72rem] font-mono uppercase tracking-wider text-[#1E1E1C] transition-all rounded-xs cursor-pointer self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F6F4EE] hover:bg-[#E4DFD3] border border-[rgba(45,40,35,0.14)] text-[0.72rem] font-mono uppercase tracking-wider text-[#1E1E1C] transition-colors rounded-xs cursor-pointer self-start sm:self-auto"
               >
                 {copiedEmail ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#C6613F]" />
-                    <span className="text-[#C6613F] font-semibold">COPIED</span>
+                    <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#C6613F]" />
+                    <span aria-live="polite" className="text-[#C6613F] font-semibold">COPIED</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5 text-[#6E6A62]" />
+                    <Copy aria-hidden="true" className="w-3.5 h-3.5 text-[#6E6A62]" />
                     <span>COPY</span>
                   </>
                 )}
@@ -125,18 +127,20 @@ export const CoordinatesSection: React.FC = () => {
               </div>
 
               <button
+                type="button"
                 id="btn-copy-phone-contact"
+                aria-label="Copy phone number"
                 onClick={handleCopyPhone}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F6F4EE] hover:bg-[#E4DFD3] border border-[rgba(45,40,35,0.14)] text-[0.72rem] font-mono uppercase tracking-wider text-[#1E1E1C] transition-all rounded-xs cursor-pointer self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#F6F4EE] hover:bg-[#E4DFD3] border border-[rgba(45,40,35,0.14)] text-[0.72rem] font-mono uppercase tracking-wider text-[#1E1E1C] transition-colors rounded-xs cursor-pointer self-start sm:self-auto"
               >
                 {copiedPhone ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-[#C6613F]" />
-                    <span className="text-[#C6613F] font-semibold">COPIED</span>
+                    <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#C6613F]" />
+                    <span aria-live="polite" className="text-[#C6613F] font-semibold">COPIED</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="w-3.5 h-3.5 text-[#6E6A62]" />
+                    <Copy aria-hidden="true" className="w-3.5 h-3.5 text-[#6E6A62]" />
                     <span>COPY</span>
                   </>
                 )}
@@ -212,10 +216,12 @@ export const CoordinatesSection: React.FC = () => {
               <input
                 type="text"
                 id="sender-name"
+                name="senderName"
+                autoComplete="name"
                 value={senderName}
                 onChange={(e) => setSenderName(e.target.value)}
                 placeholder="e.g. Elena Rostova / Cloud Systems Lead"
-                className="w-full px-3.5 py-2.5 bg-[#F6F4EE] border border-[rgba(45,40,35,0.16)] text-[#1E1E1C] text-sm placeholder:text-[#6E6A62]/60 focus:outline-none focus:border-[#B34B2E] transition-colors font-sans"
+                className="w-full px-3.5 py-2.5 bg-[#F6F4EE] border border-[rgba(45,40,35,0.16)] text-[#1E1E1C] text-sm placeholder:text-[#6E6A62]/60 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#B34B2E] focus:border-[#B34B2E] transition-colors font-sans"
               />
             </div>
 
@@ -226,10 +232,12 @@ export const CoordinatesSection: React.FC = () => {
               <input
                 type="text"
                 id="inquiry-subject"
+                name="subject"
+                autoComplete="off"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                placeholder="e.g. Cloud Infrastructure Internship 2026 / Technical Discussion"
-                className="w-full px-3.5 py-2.5 bg-[#F6F4EE] border border-[rgba(45,40,35,0.16)] text-[#1E1E1C] text-sm placeholder:text-[#6E6A62]/60 focus:outline-none focus:border-[#B34B2E] transition-colors font-sans"
+                placeholder="e.g. AI & Systems Engineering Internship / Technical Discussion"
+                className="w-full px-3.5 py-2.5 bg-[#F6F4EE] border border-[rgba(45,40,35,0.16)] text-[#1E1E1C] text-sm placeholder:text-[#6E6A62]/60 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#B34B2E] focus:border-[#B34B2E] transition-colors font-sans"
               />
             </div>
 
@@ -239,20 +247,21 @@ export const CoordinatesSection: React.FC = () => {
               </label>
               <textarea
                 id="inquiry-message"
+                name="message"
                 rows={4}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Outline project specifications, role expectations, or research questions..."
-                className="w-full px-3.5 py-2.5 bg-[#F6F4EE] border border-[rgba(45,40,35,0.16)] text-[#1E1E1C] text-sm placeholder:text-[#6E6A62]/60 focus:outline-none focus:border-[#B34B2E] transition-colors font-sans resize-y"
+                placeholder="Outline project specifications, role expectations, or research questions…"
+                className="w-full px-3.5 py-2.5 bg-[#F6F4EE] border border-[rgba(45,40,35,0.16)] text-[#1E1E1C] text-sm placeholder:text-[#6E6A62]/60 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#B34B2E] focus:border-[#B34B2E] transition-colors font-sans resize-y"
               />
             </div>
 
             <button
               type="submit"
               id="btn-dispatch-message"
-              className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-6 bg-[#1E1E1C] hover:bg-[#B34B2E] text-[#F6F4EE] font-mono text-xs uppercase tracking-[0.16em] font-medium transition-all rounded-xs cursor-pointer shadow-xs"
+              className="w-full mt-2 inline-flex items-center justify-center gap-2 py-3 px-6 bg-[#1E1E1C] hover:bg-[#B34B2E] text-[#F6F4EE] font-mono text-xs uppercase tracking-[0.16em] font-medium transition-colors rounded-xs cursor-pointer shadow-xs"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send aria-hidden="true" className="w-3.5 h-3.5" />
               <span>Launch Transmission in Mail Client</span>
             </button>
           </form>

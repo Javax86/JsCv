@@ -1,10 +1,10 @@
 import React from 'react';
 import { SectionHeader } from './SectionHeader';
 import { cvData } from '../data/cvData';
-import { GraduationCap, Award, Globe, CheckCircle2 } from 'lucide-react';
+import { GraduationCap, Award, Globe, CheckCircle2, Users } from 'lucide-react';
 
 export const CredentialsSection: React.FC = () => {
-  const { education, certificates, languages } = cvData;
+  const { education, certificates, languages, leadership } = cvData;
 
   return (
     <section id="credentials" className="py-16 md:py-24 border-b border-[rgba(45,40,35,0.12)]">
@@ -36,8 +36,8 @@ export const CredentialsSection: React.FC = () => {
                   <h4 className="font-serif text-2xl sm:text-3xl text-[#1E1E1C] font-normal">
                     {edu.institution}
                   </h4>
-                  <span className="font-mono text-xs uppercase tracking-wider text-[#C6613F] font-semibold bg-[#C6613F]/10 px-2.5 py-0.5 rounded-xs">
-                    CLASS OF {edu.endDate}
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#C6613F] font-semibold bg-[#C6613F]/10 px-2.5 py-0.5 rounded-xs border border-[#C6613F]/25">
+                    EXPECTED {edu.endDate}
                   </span>
                 </div>
 
@@ -50,8 +50,15 @@ export const CredentialsSection: React.FC = () => {
                   operating systems theory, database design, and object-oriented paradigms.
                 </p>
 
+                {edu.gpa && (
+                  <div className="mt-4 px-3.5 py-2.5 bg-[#F6F4EE] border border-[rgba(45,40,35,0.1)] flex flex-wrap items-center justify-between gap-2 text-[0.75rem] font-mono">
+                    <span className="uppercase tracking-wider text-[#6E6A62]">ACADEMIC STANDING</span>
+                    <span className="text-[#1E1E1C] font-semibold">{edu.gpa}</span>
+                  </div>
+                )}
+
                 <div className="mt-4 pt-3 border-t border-[rgba(45,40,35,0.08)] flex items-center justify-between text-[0.68rem] font-mono text-[#6E6A62]">
-                  <span>LOCATION: WEST BENGAL, INDIA</span>
+                  <span>LOCATION: {(edu.location || 'West Bengal, India').toUpperCase()}</span>
                   <span>ENROLLMENT: ACTIVE</span>
                 </div>
               </div>
@@ -98,8 +105,60 @@ export const CredentialsSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Column (5 cols): Linguistic Matrix & Field Ledger */}
+        {/* Right Column (5 cols): Leadership & Community + Linguistic Matrix */}
         <div className="lg:col-span-5 self-start space-y-12">
+          {/* Leadership & Community Section */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Users className="w-4 h-4 text-[#B34B2E]" />
+              <h3 className="font-mono text-[0.75rem] uppercase tracking-[0.2em] text-[#6E6A62]">
+                LEADERSHIP &amp; COMMUNITY
+              </h3>
+            </div>
+
+            <div className="space-y-4">
+              {leadership.map((item, lIdx) => (
+                <div
+                  key={lIdx}
+                  id={`leadership-record-${lIdx}`}
+                  className="bg-[#ECE8DE]/50 border border-[rgba(45,40,35,0.12)] p-6 sm:p-7 relative"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="font-mono text-[0.72rem] uppercase tracking-wider text-[#B34B2E] font-semibold">
+                      {item.organization}
+                    </span>
+                    <span className="font-mono text-[0.68rem] uppercase tracking-wider px-2.5 py-0.5 rounded-xs border text-[#C6613F] bg-[#C6613F]/10 border-[#C6613F]/25">
+                      {item.context}
+                    </span>
+                  </div>
+
+                  <h4 className="font-serif text-2xl text-[#1E1E1C] font-normal mb-3">
+                    {item.role}
+                  </h4>
+
+                  <ul className="space-y-2 mb-4">
+                    {item.highlights.map((hl, hIdx) => (
+                      <li key={hIdx} className="text-[0.9rem] text-[#2D2A26] leading-relaxed">
+                        {hl}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-wrap gap-1.5 pt-3 border-t border-[rgba(45,40,35,0.08)]">
+                    {item.keywords.map((kw) => (
+                      <span
+                        key={kw}
+                        className="inline-block px-2 py-0.5 text-[0.68rem] font-mono tracking-wide uppercase bg-[#F6F4EE] text-[#1E1E1C] border border-[rgba(45,40,35,0.14)]"
+                      >
+                        {kw}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {/* Languages Section */}
           <div>
             <div className="flex items-center gap-2 mb-4">

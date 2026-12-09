@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SectionHeader } from './SectionHeader';
 import { cvData } from '../data/cvData';
-import { Terminal, Cpu, Database, Cloud, Check } from 'lucide-react';
+import { Terminal, Cpu, Database, Cloud, Check, Sparkles } from 'lucide-react';
 
 interface SkillsSectionProps {
   onSelectSkill?: (skill: string) => void;
@@ -17,16 +17,16 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
 
   const getCategoryIcon = (name: string) => {
     switch (name) {
-      case 'Programming & Scripting':
-        return <Terminal className="w-4 h-4 text-[#B34B2E]" />;
-      case 'Frameworks & Runtimes':
-        return <Cpu className="w-4 h-4 text-[#C6613F]" />;
-      case 'Databases':
-        return <Database className="w-4 h-4 text-[#B34B2E]" />;
-      case 'Cloud, DevOps & Tools':
+      case 'AI & Data Science':
+        return <Sparkles className="w-4 h-4 text-[#B34B2E]" />;
+      case 'Languages':
+        return <Terminal className="w-4 h-4 text-[#C6613F]" />;
+      case 'Frameworks & UI':
+        return <Cpu className="w-4 h-4 text-[#B34B2E]" />;
+      case 'Cloud, DB & DevOps':
         return <Cloud className="w-4 h-4 text-[#C6613F]" />;
       default:
-        return <Terminal className="w-4 h-4 text-[#6E6A62]" />;
+        return <Database className="w-4 h-4 text-[#6E6A62]" />;
     }
   };
 
@@ -77,18 +77,20 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
                     const isCopied = copiedSkill === kw;
                     return (
                       <button
+                        type="button"
                         key={kw}
                         id={`skill-pill-${kw.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                        aria-pressed={isSelected}
                         onClick={() => handleSkillClick(kw)}
-                        title={`Click to reference ${kw}`}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.75rem] font-mono tracking-wide uppercase transition-all border rounded-xs cursor-pointer ${
+                        title={`Click to filter projects by ${kw}`}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[0.75rem] font-mono tracking-wide uppercase transition-colors border rounded-xs cursor-pointer ${
                           isSelected
                             ? 'bg-[#B34B2E] text-[#F6F4EE] border-[#B34B2E] font-medium shadow-xs'
                             : 'bg-[#F6F4EE] text-[#1E1E1C] hover:bg-[#E4DFD3] border-[rgba(45,40,35,0.14)]'
                         }`}
                       >
                         {isCopied ? (
-                          <Check className="w-3 h-3 text-[#C6613F]" />
+                          <Check aria-hidden="true" className="w-3 h-3 text-[#C6613F]" />
                         ) : null}
                         <span>{kw}</span>
                       </button>
@@ -111,14 +113,14 @@ export const SkillsSection: React.FC<SkillsSectionProps> = ({
       <div id="skills-micro-manifesto" className="card-tactile mt-8 p-6 bg-[#ECE8DE] border border-[rgba(45,40,35,0.12)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h4 className="font-serif text-xl text-[#1E1E1C] font-normal mb-1">
-            Infrastructure Trajectory & Core Specialization
+            Infrastructure Trajectory &amp; Core Specialization
           </h4>
           <p className="text-[0.9rem] text-[#6E6A62] leading-relaxed max-w-2xl">
-            Currently advancing practical proficiencies in distributed fault tolerance, container orchestration (Docker), Linux kernel internals, and GCP cloud architecture.
+            Currently advancing practical proficiencies in multi-agent AI workflows, quantitative backend pipelines, embedded ESP32 firmware, and cloud-native infrastructure (Docker, Linux, GCP).
           </p>
         </div>
         <div className="shrink-0 font-mono text-[0.72rem] tracking-wider uppercase text-[#C6613F] border border-[#C6613F]/30 px-3 py-1.5 bg-[#C6613F]/5">
-          2026 ROADMAP: CLOUD NATIVE
+          FOCUS: AI &amp; SYSTEMS
         </div>
       </div>
     </section>
