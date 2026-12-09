@@ -122,6 +122,7 @@ export default function App() {
           onToggleTheme={toggleTheme}
           isDetached={Boolean(detachOrigin)}
           onDetach={setDetachOrigin}
+          onReset={() => setDetachOrigin(null)}
         />
       </div>
 

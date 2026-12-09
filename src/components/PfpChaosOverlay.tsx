@@ -106,14 +106,14 @@ export const PfpChaosOverlay: React.FC<PfpChaosOverlayProps> = ({
     let x = origin.x;
     let y = origin.y;
     let angle = origin.angle;
-    let vx = 420 + Math.random() * 200;
-    let vy = -220;
+    let vx = 650 + Math.random() * 200;
+    let vy = -380;
     let angularVel = Math.min(origin.angularVelocity * 0.25, 1400);
 
-    const gravity = 1450;
-    const wallRestitution = 0.76;
-    const cardRestitution = 0.78;
-    const floorFriction = 0.985;
+    const gravity = 980;
+    const wallRestitution = 0.92;
+    const cardRestitution = 0.88;
+    const floorFriction = 0.996;
 
     let lastTime = performance.now();
     const startTime = lastTime;
@@ -164,7 +164,7 @@ export const PfpChaosOverlay: React.FC<PfpChaosOverlayProps> = ({
         vy = Math.abs(vy) * wallRestitution;
       } else if (y >= maxY) {
         y = maxY;
-        if (Math.abs(vy) > 45 && elapsedSec < 8) {
+        if (Math.abs(vy) > 45 && elapsedSec < 11) {
           vy = -Math.abs(vy) * wallRestitution;
           vx *= floorFriction;
           angularVel = (vx / size) * 57.2958;
@@ -236,7 +236,7 @@ export const PfpChaosOverlay: React.FC<PfpChaosOverlayProps> = ({
 
       // Stop loop once settled cleanly on bottom edge
       const isSettled =
-        (elapsedSec >= 8 && y >= maxY - 1 && Math.abs(vy) < 5 && Math.abs(vx) < 8) ||
+        (elapsedSec >= 11 && y >= maxY - 1 && Math.abs(vy) < 5 && Math.abs(vx) < 8) ||
         (lowBounceFrames > 15 && Math.abs(vx) < 5);
 
       if (!isSettled) {
@@ -265,36 +265,24 @@ export const PfpChaosOverlay: React.FC<PfpChaosOverlayProps> = ({
   if (!origin) return null;
 
   return (
-    <>
-      <div
-        id="pfp-chaos-overlay"
-        className="fixed inset-0 z-[9999] pointer-events-none overflow-hidden"
-        aria-hidden="true"
-      >
-        <img
-          ref={projectileRef}
-          src={pfpImg}
-          alt=""
-          width={origin.size}
-          height={origin.size}
-          style={{
-            width: `${origin.size}px`,
-            height: `${origin.size}px`,
-            transform: `translate3d(${origin.x}px, ${origin.y}px, 0) rotate(${origin.angle}deg)`,
-          }}
-          className="rounded-full object-cover border-2 border-[#B34B2E] shadow-lg will-change-transform select-none"
-        />
-      </div>
-
-      <button
-        type="button"
-        id="btn-reassemble-dom"
-        onClick={handleReassemble}
-        aria-label="Integrity compromised, click or press Escape to reassemble page elements"
-        className="pointer-events-auto fixed bottom-5 right-5 z-[10000] bg-[#1E1E1C] hover:bg-[#B34B2E] text-[#F6F4EE] border border-[#B34B2E] font-mono text-[0.72rem] uppercase tracking-[0.16em] px-4 py-2.5 shadow-lg transition-colors cursor-pointer rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B34B2E]"
-      >
-        INTEGRITY: COMPROMISED — REASSEMBLE ↻
-      </button>
-    </>
+    <div
+      id="pfp-chaos-overlay"
+      className="fixed inset-0 z-[9999] pointer-events-none overflow-hidden"
+      aria-hidden="true"
+    >
+      <img
+        ref={projectileRef}
+        src={pfpImg}
+        alt=""
+        width={origin.size}
+        height={origin.size}
+        style={{
+          width: `${origin.size}px`,
+          height: `${origin.size}px`,
+          transform: `translate3d(${origin.x}px, ${origin.y}px, 0) rotate(${origin.angle}deg)`,
+        }}
+        className="rounded-full object-cover border-2 border-[#B34B2E] shadow-lg will-change-transform select-none"
+      />
+    </div>
   );
 };

@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, RotateCcw } from 'lucide-react';
 import pfpImg from '../assets/pfp.webp';
 import { ThemeToggle } from './ThemeToggle';
 import type { DetachOrigin } from './PfpChaosOverlay';
@@ -17,6 +17,7 @@ export interface MastheadProps {
   onToggleTheme?: () => void;
   isDetached?: boolean;
   onDetach?: (origin: DetachOrigin) => void;
+  onReset?: () => void;
 }
 
 export const Masthead: React.FC<MastheadProps> = ({
@@ -24,6 +25,7 @@ export const Masthead: React.FC<MastheadProps> = ({
   onToggleTheme,
   isDetached = false,
   onDetach,
+  onReset,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -228,10 +230,20 @@ export const Masthead: React.FC<MastheadProps> = ({
           >
             <span className="relative w-7 h-7 sm:w-8 sm:h-8 shrink-0 inline-flex items-center justify-center">
               {isDetached && (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-0 rounded-full border border-dashed border-[rgba(45,40,35,0.28)] dark:border-white/25"
-                />
+                <button
+                  type="button"
+                  id="btn-reassemble-socket"
+                  aria-label="Reassemble page"
+                  title="Reassemble page (Esc)"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onReset?.();
+                  }}
+                  className="relative z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-dashed border-[#B34B2E] flex items-center justify-center bg-[#B34B2E]/10 hover:bg-[#B34B2E]/20 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B34B2E]"
+                >
+                  <RotateCcw aria-hidden="true" className="w-3.5 h-3.5 text-[#B34B2E]" />
+                </button>
               )}
               <img
                 ref={imgRef}
@@ -244,7 +256,7 @@ export const Masthead: React.FC<MastheadProps> = ({
                   isCriticalRpm && !isDetached
                     ? 'border-[#B34B2E]'
                     : 'border-[rgba(45,40,35,0.18)] group-hover:border-[#B34B2E]'
-                } ${isDetached ? 'opacity-0 pointer-events-none' : 'pointer-events-auto'}`}
+                } ${isDetached ? 'absolute inset-0 opacity-0 pointer-events-none' : 'pointer-events-auto'}`}
               />
             </span>
             <span className="font-mono text-[0.78rem] tracking-[0.16em] font-semibold text-[#1E1E1C] group-hover:text-[#B34B2E] transition-colors normal-case">
